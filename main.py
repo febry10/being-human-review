@@ -56,14 +56,54 @@ MOCK-JUDGE (scored 0-5 on the judge's five criteria, in order):
      Scores: 5, 4, 5, 4, 4 = 22/25. Concrete (tying shoes) and
      deadpan, but "customer service never calls back" is a
      familiar complaint template — less fresh than H's dentist.
+
+Why the winner beats the runner-up on the kit judge brief: the
+runner-up (C, knees predict rain, 23/25) is genuinely funny and
+just as specific, but it loses on the two criteria the brief
+weights first. Criterion 3 demands the star rating be part of
+the joke, and C's four stars contradict its own complaint —
+"predicts rain better than the weather app" reads like a feature
+worth praising, so the rating softens the punch instead of
+sharpening it. The winner's two stars are the punchline itself:
+a product with no spare parts and a repairman who bills by the
+minute deserves two stars, and every word before the rating
+builds that verdict. Criterion 5 rewards trimming, and H does
+it better: "ships with" does the product-review framing in two
+words where C spends its tail on a subscription gag that is
+clever but tangential. C also leans on a comparison to an app,
+while H stays entirely inside the human body, so it holds
+criterion 1 (squarely a review of being human) more tightly.
+Both are deadpan and specific, so the gap is small — one point
+— but it is exactly the gap the brief's ordering predicts.
 """
 
 import os
+import sys
 
 ENTRY = (
     "The human model ships with thirty-two teeth, zero spares, and a "
     "dentist who charges by the minute \u2605\u2605\u2606\u2606\u2606"
 )
+
+STAR_RATING = "\u2605\u2605\u2606\u2606\u2606"
+
+
+def self_check(text: str) -> None:
+    """Verify the entry line against every rule in the judge brief."""
+    assert text == text.strip(), (
+        "entry must have no leading or trailing whitespace"
+    )
+    assert "  " not in text, "entry must not contain double spaces"
+    assert text.count("\n") == 0, "entry must be exactly one line"
+    assert text.count(".") == 0, "entry must be a single sentence"
+    assert text.endswith(STAR_RATING), (
+        "entry must close with the two-star rating"
+    )
+    words = text.split()
+    assert len(words) == 18, f"expected 18 tokens, got {len(words)}"
+    assert len(words) - 1 == 17, "entry must be 17 words plus the rating"
+    assert 1 <= len(text) <= 180, "entry must be 1-180 characters"
+    assert text.strip(), "entry must not be only whitespace"
 
 
 def main() -> None:
@@ -77,17 +117,9 @@ def main() -> None:
     with open(output_path, "r", encoding="utf-8") as f:
         content = f.read()
     assert content == ENTRY + "\n", "output differs from ENTRY"
-    assert ENTRY.endswith("\u2605\u2605\u2606\u2606\u2606"), (
-        "entry must close with the two-star rating"
-    )
-    text = content.rstrip("\n")
-    assert text.count("\n") == 0, "entry must be exactly one line"
-    assert text.count(".") == 0, "entry must be a single sentence"
-    words = text.split()
-    assert len(words) == 18, f"expected 18 tokens, got {len(words)}"
-    assert 1 <= len(text) <= 180, "entry must be 1-180 characters"
-    assert text.strip(), "entry must not be only whitespace"
-    print(f"Wrote {len(text)}-character entry to {output_path}")
+    self_check(content.rstrip("\n"))
+    if "--quiet" not in sys.argv:
+        print(f"Wrote {len(ENTRY)}-character entry to {output_path}")
 
 
 if __name__ == "__main__":

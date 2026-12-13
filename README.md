@@ -11,7 +11,8 @@ A make.fun entry: one product review of being human, written deadpan like a disa
 ## Run
 
 ```bash
-python3 main.py
+python3 main.py          # prints a confirmation line
+python3 main.py --quiet  # same write and self-check, no output
 ```
 
 Writes the review to `OUTPUT_PATH` (default `/output/entry.txt`), then reads it back and self-checks it: exactly one line, a single sentence, 17 words, 1–180 characters, closing with the two-star rating.
